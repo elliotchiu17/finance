@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#e9e4d4"/><title>Komorebi | 個人投資研究</title>
 <link rel="stylesheet" href="styles.css?v=20261121v112"/>
 <link rel="stylesheet" href="v11-2.css?v=20261121v112fix1"/>
-<link rel="stylesheet" href="v12.css?v=20261203v12"/>
+<link rel="stylesheet" href="v12.css?v=20261203v12"/><link rel="stylesheet" href="v12-5.css?v=20261203v125">
 </head>
 <body class="guest-mode">
 <div class="app-shell">
@@ -54,24 +54,37 @@
 <div id="fund-editor-overlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fund-editor-title"><div class="login-panel fund-editor-panel"><button type="button" id="fund-editor-close" class="login-close" aria-label="關閉">×</button><div class="eyebrow">FUND / CATALOG EDITOR</div><h2 id="fund-editor-title">新增基金級別</h2>
 <form id="fund-form" class="fund-form"><input id="fund-id" type="hidden">
 <label class="fund-span">基金完整名稱 <input id="fund-name" required maxlength="180" placeholder="包含幣別及級別"></label>
-<label>ISIN（國際證券識別碼）<input id="fund-isin" maxlength="12" pattern="[A-Za-z]{2}[A-Za-z0-9]{10}" placeholder="例如 LU...（12碼）"></label>
+
 <label>基金公司 <input id="fund-company" maxlength="120" required></label>
 <label>境內／境外 <select id="fund-origin"><option value="境內">境內</option><option value="境外">境外</option></select></label>
 <label>基金類型 <select id="fund-type"><option>股票型</option><option>債券型</option><option>平衡／多重資產型</option><option>貨幣市場型</option><option>其他</option></select></label>
-<label>投資地區 <input id="fund-region" maxlength="70" placeholder="例如 全球、美國、亞洲"></label>
+
 <label>計價幣別 <select id="fund-currency"><option>TWD</option><option>USD</option><option>EUR</option><option>JPY</option><option>CNY</option><option>AUD</option><option>ZAR</option><option>GBP</option><option>其他</option></select></label>
-<label>基金級別 <input id="fund-class" maxlength="60" placeholder="例如 A、I、A2"></label>
+
 <label>收益分配方式 <select id="fund-dist"><option>累積型</option><option>配息型</option><option>未確認</option></select></label>
-<label>配息頻率 <select id="fund-frequency"><option>不適用</option><option>月配</option><option>雙月配</option><option>季配</option><option>半年配</option><option>年配</option><option>不定期配</option><option>未確認</option></select></label>
-<label>最新淨值 <input id="fund-nav" type="number" step="any" min="0" placeholder="未取得可留白"></label>
-<label>淨值日期 <input id="fund-nav-date" type="date"></label>
-<label>RR 風險報酬等級 <select id="fund-risk"><option value="">未確認</option><option>RR1</option><option>RR2</option><option>RR3</option><option>RR4</option><option>RR5</option></select></label>
+<label id="fund-frequency-row">配息頻率 <select id="fund-frequency"><option>不適用</option><option>月配</option><option>雙月配</option><option>季配</option><option>半年配</option><option>年配</option><option>不定期配</option><option>未確認</option></select></label>
+
+
+
+
+
+
+
+
+<details class="fund-span fund-extra"><summary>進階資料（選填） <span>ISIN、淨值、風險等級、費用及備註</span></summary><div class="fund-extra-grid">
+<label>ISIN（12 碼）<input id="fund-isin" maxlength="12" pattern="[A-Za-z]{2}[A-Za-z0-9]{10}" placeholder="可留白"></label>
+<label>基金級別<input id="fund-class" maxlength="60" placeholder="例如 A、I、A2"></label>
+<label>投資地區<input id="fund-region" maxlength="70" placeholder="例如 全球、美國、亞洲"></label>
+<label>RR 風險報酬等級<select id="fund-risk"><option value="">未確認</option><option>RR1</option><option>RR2</option><option>RR3</option><option>RR4</option><option>RR5</option></select></label>
+<label>最新淨值<input id="fund-nav" type="number" step="any" min="0" placeholder="未取得可留白"></label>
+<label>淨值日期<input id="fund-nav-date" type="date"></label>
 <label>經理費（年率 %）<input id="fund-manager" type="number" min="0" max="100" step="any"></label>
 <label>保管費（年率 %）<input id="fund-custody" type="number" min="0" max="100" step="any"></label>
-<label>申購手續費（%／選填）<input id="fund-subscribe" type="number" min="0" max="100" step="any"></label>
-<label class="fund-span">官方資料網址（選填）<input id="fund-source" type="url" maxlength="800" placeholder="https://..."></label>
-<label class="fund-span">公開備註（選填）<textarea id="fund-note" rows="3" maxlength="1200"></textarea></label>
-<p class="fund-span form-hint">基金公司／級別可能另有費用條件。申購手續費以實際通路收費為準；空白不代表零費用。</p>
+<label>申購手續費（%）<input id="fund-subscribe" type="number" min="0" max="100" step="any"></label>
+<label class="fund-span">官方資料網址<input id="fund-source" type="url" maxlength="800" placeholder="https://..."></label>
+<label class="fund-span">公開備註<textarea id="fund-note" rows="3" maxlength="1200"></textarea></label>
+<p class="fund-span form-hint">費率以基金級別及公開說明書為準；申購費可能依通路不同，留白不表示費用為零。</p>
+</div></details>
 <div class="editor-actions fund-span"><button id="fund-submit" type="submit" class="primary-btn">儲存基金</button><button id="fund-remove" type="button" class="soft-btn hidden">刪除此基金</button></div>
 <p class="fund-span mini-help" id="fund-form-message" role="alert"></p></form></div></div>
 
@@ -99,7 +112,7 @@
 <div class="v11-calc-fields"><label>標的類型<select id="calc-type"><option value="etf">ETF（一般）</option><option value="stock">股票（一般）</option><option value="bond">原型債券 ETF（免證交稅至 2026/12/31）</option><option value="custom">自訂證交稅率</option></select></label><label id="calc-custom-tax-wrap" class="hidden">賣出交易稅（%）<input id="calc-custom-tax" type="number" min="0" max="10" step="0.01" value="0.1"></label>
 <label>標的名稱（選填）<input id="calc-name" placeholder="例如 00400A，可留空" maxlength="40"></label></div>
 <div class="v11-subhead">既有持倉</div>
-<div class="v11-calc-fields"><label id="calc-buyprice-wrap">原買進單價（元）<input id="calc-buyprice" type="number" min="0.001" step="any" value="14"></label><label>原有股數（股）<input id="calc-shares" type="number" min="1" step="1" value="1000"></label><label id="calc-orders-wrap">原買進成交筆數<input id="calc-orders" type="number" min="1" step="1" value="1"></label><label id="calc-basis-wrap">買入成本計算<select id="calc-basis"><option value="auto">單價 × 股數 ＋ 手續費</option><option value="direct">直接輸入已含手續費的總成本</option></select></label><label id="calc-direct-wrap" class="hidden">已投入總成本（元，含費）<input id="calc-direct" type="number" min="0" step="any" value="14020"></label></div>
+<div class="v11-calc-fields"><label id="calc-buyprice-wrap">原買進單價（元）<input id="calc-buyprice" type="number" min="0.001" step="any" value="14.21"></label><label>原有股數（股）<input id="calc-shares" type="number" min="1" step="1" value="1000"></label><label id="calc-orders-wrap">原買進成交筆數<input id="calc-orders" type="number" min="1" step="1" value="1"></label><label id="calc-basis-wrap">買入成本計算<select id="calc-basis"><option value="auto">單價 × 股數 ＋ 手續費</option><option value="direct">直接輸入已含手續費的總成本</option></select></label><label id="calc-direct-wrap" class="hidden">已投入總成本（元，含費）<input id="calc-direct" type="number" min="0" step="any" value="14230"></label></div>
 <div class="v11-subhead">券商手續費設定</div><div class="v11-calc-fields"><label>手續費費率（%，買賣通用）<input id="calc-feerate" type="number" min="0" max="10" step="any" value="0.1425"></label><label>每筆最低手續費（元）<input id="calc-feemin" type="number" min="0" step="1" value="20"></label><label>已買入的手續費<input id="calc-buyfee-mode" type="text" value="依費率計算" readonly hidden><select id="calc-feemode"><option value="auto">依費率和最低費計算</option><option value="fixed">自行填寫每筆買入手續費</option></select></label><label id="calc-fixedfee-wrap" class="hidden">每筆實付買入手續費（元）<input id="calc-fixedfee" type="number" min="0" step="any" value="20"></label></div>
 <div id="calc-sell-fields"><div class="v11-subhead">賣出情境</div><div class="v11-calc-fields"><label>希望求什麼？<select id="calc-target"><option value="price">指定賣出價 → 算淨損益</option><option value="profit">指定淨損益 → 算所需賣價</option><option value="return">指定淨報酬率 → 算所需賣價</option></select></label><label id="calc-price-wrap">預計賣出單價（元）<input id="calc-price" type="number" min="0.001" step="any" value="15"></label><label id="calc-profit-wrap" class="hidden">目標淨損益（元，可填負數）<input id="calc-profit" type="number" step="any" value="1000"></label><label id="calc-return-wrap" class="hidden">目標淨報酬率（%，可填負數）<input id="calc-return" type="number" step="any" value="5"></label><label>賣出成交筆數<input id="calc-sellorders" type="number" min="1" step="1" value="1"></label></div></div>
 <div id="calc-add-fields" class="hidden"><div class="v11-subhead">加碼情境</div><div class="v11-calc-fields"><label>預計加碼單價（元）<input id="calc-addprice" type="number" min="0.001" step="any" value="12"></label><label>加碼股數（股）<input id="calc-addshares" type="number" min="1" step="1" value="200"></label><label>加碼成交筆數<input id="calc-addorders" type="number" min="1" step="1" value="1"></label></div></div>
@@ -111,7 +124,9 @@
  <div class="panel v112-ref-panel"><div class="panel-top"><div><div class="eyebrow">REFERENCE BOARD</div><h2>我的網站收藏 <span id="ref-count" class="count"></span></h2></div><button id="ref-add" type="button" class="soft-btn hidden">＋ 新增網站</button></div>
  <div id="ref-status" class="mini-help" aria-live="polite"></div><div id="ref-grid" class="v112-ref-grid"><p class="v112-ref-empty">尚未加入參考網站。</p></div></div>
 </section>
-<div id="ref-modal" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ref-modal-title"><div class="login-panel v112-ref-modal"><button id="ref-close" type="button" class="login-close" aria-label="關閉">×</button><div class="eyebrow">CURATED LINKS</div><h2 id="ref-modal-title">新增參考網站</h2><form id="ref-form" class="v112-ref-form"><input type="hidden" id="ref-id"><label>網站名稱<input id="ref-name" maxlength="80" required placeholder="例如 MoneyDJ 理財網"></label><label>網站網址（https://）<input id="ref-url" type="url" maxlength="1000" required placeholder="https://example.com"></label><label>提供哪些內容／推薦原因<textarea id="ref-desc" maxlength="260" rows="3" required placeholder="例如 ETF 資料、股利資訊、金融市場研究"></textarea></label><div class="editor-actions"><button class="primary-btn" type="submit">儲存網站</button><button class="soft-btn hidden" id="ref-remove" type="button">刪除網站</button></div></form></div></div>
+<div id="ref-modal" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ref-modal-title"><div class="login-panel v112-ref-modal"><button id="ref-close" type="button" class="login-close" aria-label="關閉">×</button><div class="eyebrow">CURATED LINKS</div><h2 id="ref-modal-title">新增參考網站</h2><form id="ref-form" class="v112-ref-form"><input type="hidden" id="ref-id"><label>網站名稱<input id="ref-name" maxlength="80" required placeholder="例如 MoneyDJ 理財網"></label><label>網站網址（https://）<input id="ref-url" type="url" maxlength="1000" required placeholder="https://example.com"></label><label>提供哪些內容／推薦原因<textarea id="ref-desc" maxlength="260" rows="3" required placeholder="例如 ETF 資料、股利資訊、金融市場研究"></textarea></label><label>網站圖片網址（選填）<input id="ref-image-url" type="url" placeholder="https://... 圖片網址"></label>
+<label>或上傳一張圖片（選填）<input id="ref-image-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="ref-media-tools"><label class="ref-check"><input type="checkbox" id="ref-image-clear"> 移除原有圖片、改用預設插畫</label><small>圖片會自動縮小；如果不提供圖片，會顯示和風抽象插畫。</small></div><div class="editor-actions"><button class="primary-btn" type="submit">儲存網站</button><button class="soft-btn hidden" id="ref-remove" type="button">刪除網站</button></div></form></div></div>
 <section id="view-personal" class="view">
 <div class="page-head"><div class="eyebrow">PRIVATE SPACE / PERSONAL FINANCE</div><h1>我的研究庭園</h1><p>收藏、持有與筆記互相獨立，讓判斷慢慢累積。</p><div class="privacy-note">♧ 本頁為私人功能原型；私人資料須登入管理員 Google 帳號；Firebase 尚未設定時請勿輸入敏感資料。</div></div>
 <div class="personal-tabs"><button class="personal-tab active" data-ptab="watch">觀察清單 <span id="watch-total"></span></button><button class="personal-tab" data-ptab="held">已投資清單</button><button class="personal-tab" data-ptab="notes">研究筆記與摘錄</button></div>
@@ -145,5 +160,5 @@
 <div id="editor-message" class="mini-help" role="status" aria-live="polite"></div>
 </div></div>
 <div id="login-modal" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="login-title"><div class="login-panel"><button id="login-close" class="login-close" aria-label="關閉">×</button><div class="eyebrow">ACCOUNT / PRIVATE RESEARCH</div><h2 id="login-title">登入我的研究庭園</h2><p>使用 Google 登入管理公開 ETF 商品與私人理財資料。未登入也可閱讀公開商品目錄。</p><div class="cloud-actions"><button id="local-backup" type="button" class="soft-btn hidden">↓ 匯出備份 JSON</button><button id="google-signin" type="button" class="primary-btn">使用 Google 登入</button><button id="google-signout" type="button" class="soft-btn">登出</button><button id="cloud-init" type="button" class="soft-btn hidden">首次：將本機資料匯入空白雲端</button></div><div id="auth-message" class="mini-help" role="status">尚未設定 Firebase。</div><div id="public-catalog-status" class="mini-help" role="status">公開目錄狀態檢查中…</div><button id="public-publish" class="primary-btn hidden" type="button">首次：檢查並發布公開 ETF 商品資料</button><small>首次公開發布前請備份並確認 Firestore 規則已更新。公開目錄不會包含持倉、收藏或私人備忘錄。發布操作不會自動執行。</small></div></div><footer class="footer">KOMOREBI · INVESTMENT RESEARCH HUB <span>Market data depends on licensed feeds · check timestamps</span></footer>
-</main></div><script src="firebase-config.js?v=20261107b"></script><script type="module" src="firebase-sync.js?v=20261203v12"></script><script src="etf-fallback.js?v=20261106b"></script><script src="app.js?v=20261203v12"></script><script src="market-dashboard.js?v=20261116v103"></script><script src="dividend-calendar.js?v=20261203v12"></script><script src="investment-calculator.js?v=20261116v11"></script><script src="social-posts.js?v=20261116v11"></script>
-<script src="reference-sites.js?v=20261121v112"></script><script src="fund-catalog.js?v=20261203v12"></script></body></html>
+</main></div><script src="firebase-config.js?v=20261107b"></script><script type="module" src="firebase-sync.js?v=20261203v12"></script><script src="etf-fallback.js?v=20261106b"></script><script src="app.js?v=20261203v12"></script><script src="market-dashboard.js?v=20261116v103"></script><script src="dividend-calendar.js?v=20261203v12"></script><script src="investment-calculator.js?v=20261203v125"></script><script src="social-posts.js?v=20261116v11"></script>
+<script src="reference-sites.js?v=20261203v125"></script><script src="fund-catalog.js?v=20261203v125"></script></body></html>

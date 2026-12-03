@@ -25,10 +25,17 @@ function render(){
  if(!shown.length)$('fund-cards').innerHTML='<div class="panel fund-empty">'+(loaded?'沒有符合條件的基金；管理員可以新增第一筆基金。':'基金目錄載入中…')+'</div>';
  if(cloudError)message('基金雲端資料讀取失敗：'+cloudError);else if(loaded)message('共 '+items.length+' 檔基金（依基金級別計算）。基金資料由管理員維護，不是即時報價。');
 }
-function openEditor(item){if(!admin())return;const f=$('fund-form');f.reset();formMessage('');$('fund-id').value=item?.id||'';$('fund-editor-title').textContent=item?'編輯基金級別':'新增基金級別';for(const key of keys){if(!v(key))continue;v(key).value=item?.[key]??({origin:'境內',type:'股票型',currency:'TWD',dist:'累積型',frequency:'不適用'}[key]||'');}
- $('fund-remove').classList.toggle('hidden',!item);setDist();$('fund-editor-overlay').classList.remove('hidden');}
+function openEditor(item){if(!admin())return;const f=$('fund-form');f.reset();formMessage('');$('fund-id').value=item?.id||'';$('fund-editor-title').textContent=item?'編輯基金級別':'新增基金級別';for(const key of keys){if(!v(key))continue;v(key).value=item?.[key]??({origin:'境內',type:'股票型',currency:'TWD',dist:'未確認',frequency:'未確認'}[key]||'');}
+ $('fund-remove').classList.toggle('hidden',!item);const extra=$('fund-form').querySelector('.fund-extra');if(extra)extra.open=!!(item&&['isin','class','region','risk','nav','navDate','manager','custody','subscribe','source','note'].some(k=>item[k]!==undefined&&item[k]!==null&&item[k]!==''));setDist();$('fund-editor-overlay').classList.remove('hidden');}
 function closeEditor(){$('fund-editor-overlay').classList.add('hidden')}
-function setDist(){const accumulate=v('dist').value==='累積型';v('frequency').disabled=accumulate;if(accumulate)v('frequency').value='不適用';}
+function setDist(){
+ const dist=v('dist').value,frequency=v('frequency'),isAccum=dist==='累積型';
+ const row=$('fund-frequency-row');frequency.disabled=isAccum;
+ if(isAccum){frequency.value='不適用'}
+ else if(frequency.value==='不適用')frequency.value='未確認';
+ if(row)row.classList.toggle('fund-inactive-frequency',isAccum);
+}
+
 async function commit(next,success){if(saving)return;const cloud=window.KomorebiCloud;if(!cloud?.saveFundCatalog)throw Error('Firebase 尚未初始化，請重新整理頁面');if(!admin())throw Error('請先使用管理員帳號登入並完成私人資料載入');saving=true;$('fund-submit').disabled=true;formMessage('正在同步至 Firestore…');try{await cloud.saveFundCatalog(next);items=next;render();closeEditor();message(success)}finally{saving=false;$('fund-submit').disabled=false}}
 $('fund-new').addEventListener('click',()=>openEditor());$('fund-editor-close').addEventListener('click',closeEditor);$('fund-editor-overlay').addEventListener('click',e=>{if(e.target===$('fund-editor-overlay'))closeEditor()});
 v('dist').addEventListener('change',setDist);
