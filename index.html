@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#e9e4d4"/><title>Komorebi | 個人投資研究</title>
 <link rel="stylesheet" href="styles.css?v=20261121v112"/>
 <link rel="stylesheet" href="v11-2.css?v=20261121v112fix1"/>
+<link rel="stylesheet" href="v12.css?v=20261203v12"/>
 </head>
 <body class="guest-mode">
 <div class="app-shell">
@@ -14,6 +15,7 @@
 <nav class="nav" aria-label="網站導覽">
 <button class="nav-item active" data-view="home"><span>⌂</span> 總覽首頁</button>
 <button class="nav-item" data-view="etf"><span>▤</span> 金融商品 · ETF</button>
+<button class="nav-item" data-view="funds"><span>◈</span> 金融商品 · 基金</button>
 <button class="nav-item" data-view="calendar"><span>▦</span> 除息月曆</button>
 <button class="nav-item" data-view="calculator"><span>▣</span> 投資試算</button>
 <button class="nav-item" data-view="references"><span>▧</span> 參考網站</button>
@@ -36,6 +38,42 @@
 <div class="catalog-banner" id="catalog-status" aria-live="polite">正在讀取 ETF 名錄…</div><div class="panel controls-panel"><div class="control-title">依代號瀏覽 <span>可隨時切換</span></div><div class="prefix-tabs" id="prefix-tabs"></div><button id="group-add-toggle" class="soft-btn edit-ui" type="button">＋ 新增代號分類</button><button id="group-manage-toggle" class="soft-btn edit-ui" type="button">⚙ 管理分類</button><div id="group-manager" class="group-manager hidden"><h3>自訂代號分類管理</h3><div id="group-manager-list"></div></div><form id="group-add-form" class="new-etf hidden edit-ui"><label>分類名稱<input id="group-label" maxlength="24" required placeholder="例如 010xx 或 我的特別分類"/></label><label>代號前綴（可留空，作為手動分類）<input id="group-prefix" maxlength="8" placeholder="例如 010"/></label><label>指定標的代號（選填，逗號分隔）<input id="group-codes" placeholder="例如 0050,00878"/></label><button class="primary-btn" type="submit">新增分類</button></form><div class="filter-row"><label class="searchbox"><span>⌕</span><input id="etf-search" placeholder="搜尋代號或名稱，例如 0050" autocomplete="off"/></label><label class="filter-select"><span>類型</span><select id="etf-type"><option value="all">全部類型</option><option value="國內股票">國內股票</option><option value="海外股票">海外股票</option><option value="債券及固定收益">債券及固定收益</option><option value="主動式">主動式</option><option value="多資產">多資產</option><option value="槓桿反向">槓桿反向</option><option value="期貨型">期貨型</option><option value="待確認">待確認</option><option value="其他">其他</option></select></label><button id="new-etf-toggle" class="soft-btn edit-ui">＋ 新增待上市標的</button><button id="manage-etf-toggle" class="soft-btn edit-ui" type="button">✎ 編輯標的資料</button></div><form id="new-etf-form" class="new-etf hidden"><label>代號或暫定識別碼<input id="new-code" placeholder="例如 NEW001" required maxlength="15"/></label><label>名稱<input id="new-name" placeholder="ETF 名稱" required maxlength="80"/></label><button type="submit" class="primary-btn">加入資料庫</button><p class="form-hint">只儲存在此瀏覽器，正式版可改為雲端同步。</p></form></div>
 <div class="panel table-panel"><div class="panel-top"><div><div class="eyebrow">ETF UNIVERSE</div><h2>商品比較 <span id="etf-count" class="count"></span></h2></div><div class="subtle">按 ☆ 選擇觀察清單 · 按住 ⠿ 可拖曳調整 ETF 排列</div></div><div class="catalog-orderbar"><span>商品依代號排列；手動新增會按代號插入。可拖動每列左側 ⠿ 把手調整順序。</span><button id="reset-etf-order" class="soft-btn edit-ui" type="button">↺ 恢復代號順序</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th class="edit-ui">排序</th><th class="edit-ui">編輯</th><th class="edit-ui">觀察</th><th>標的代號</th><th>名稱</th><th>最新收盤價</th><th>配息頻率</th><th>最近一次配息</th><th>最近除息日</th><th>總管理費</th><th>近一年含息報酬</th><th>基金保管銀行</th></tr></thead><tbody id="etf-tbody"></tbody></table></div><div class="table-footer"><span>— 代表不配息或尚無適用資料；N/A 代表無可比較資料。</span><span>按「編輯」可修改代號分組、上市狀態、配息、費用、備忘與保管銀行；行情與報酬率尚未接入。</span></div></div>
 </section>
+
+
+<section id="view-funds" class="view">
+ <div class="page-head"><div class="eyebrow">FINANCIAL PRODUCTS / MUTUAL FUNDS</div><h1>基金資料庫</h1><p>以基金級別為單位整理境內與境外共同基金。累積型與配息型、不同幣別或級別各自記錄，方便研究與比較。</p></div>
+ <div class="panel fund-controls"><div class="fund-controls-head"><div><div class="eyebrow">FUND COLLECTION</div><h2>基金名錄 <span id="fund-count" class="count"></span></h2></div><button type="button" id="fund-new" class="primary-btn edit-ui">＋ 新增基金</button></div>
+ <div class="fund-filters"><label class="searchbox"><span>⌕</span><input id="fund-search" type="search" placeholder="搜尋基金名稱、ISIN、公司或級別" autocomplete="off"></label>
+ <label class="filter-select"><span>境內外</span><select id="fund-origin-filter"><option value="all">全部</option><option value="境內">境內基金</option><option value="境外">境外基金</option></select></label>
+ <label class="filter-select"><span>類型</span><select id="fund-type-filter"><option value="all">全部類型</option><option>股票型</option><option>債券型</option><option>平衡／多重資產型</option><option>貨幣市場型</option><option>其他</option></select></label>
+ <label class="filter-select"><span>收益分配</span><select id="fund-dist-filter"><option value="all">全部</option><option value="累積型">累積型</option><option value="配息型">配息型</option></select></label></div>
+ <p id="fund-message" class="mini-help" role="status" aria-live="polite">正在讀取基金目錄…</p></div>
+ <div id="fund-cards" class="fund-grid"></div>
+ <div class="panel fund-guidance"><p>基金資料依管理員紀錄為準；不同幣別、累積／配息型及基金級別應分別建立。淨值可能晚於交易日公布，請以基金公司公告與公開說明書為準。</p></div>
+</section>
+<div id="fund-editor-overlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fund-editor-title"><div class="login-panel fund-editor-panel"><button type="button" id="fund-editor-close" class="login-close" aria-label="關閉">×</button><div class="eyebrow">FUND / CATALOG EDITOR</div><h2 id="fund-editor-title">新增基金級別</h2>
+<form id="fund-form" class="fund-form"><input id="fund-id" type="hidden">
+<label class="fund-span">基金完整名稱 <input id="fund-name" required maxlength="180" placeholder="包含幣別及級別"></label>
+<label>ISIN（國際證券識別碼）<input id="fund-isin" maxlength="12" pattern="[A-Za-z]{2}[A-Za-z0-9]{10}" placeholder="例如 LU...（12碼）"></label>
+<label>基金公司 <input id="fund-company" maxlength="120" required></label>
+<label>境內／境外 <select id="fund-origin"><option value="境內">境內</option><option value="境外">境外</option></select></label>
+<label>基金類型 <select id="fund-type"><option>股票型</option><option>債券型</option><option>平衡／多重資產型</option><option>貨幣市場型</option><option>其他</option></select></label>
+<label>投資地區 <input id="fund-region" maxlength="70" placeholder="例如 全球、美國、亞洲"></label>
+<label>計價幣別 <select id="fund-currency"><option>TWD</option><option>USD</option><option>EUR</option><option>JPY</option><option>CNY</option><option>AUD</option><option>ZAR</option><option>GBP</option><option>其他</option></select></label>
+<label>基金級別 <input id="fund-class" maxlength="60" placeholder="例如 A、I、A2"></label>
+<label>收益分配方式 <select id="fund-dist"><option>累積型</option><option>配息型</option><option>未確認</option></select></label>
+<label>配息頻率 <select id="fund-frequency"><option>不適用</option><option>月配</option><option>雙月配</option><option>季配</option><option>半年配</option><option>年配</option><option>不定期配</option><option>未確認</option></select></label>
+<label>最新淨值 <input id="fund-nav" type="number" step="any" min="0" placeholder="未取得可留白"></label>
+<label>淨值日期 <input id="fund-nav-date" type="date"></label>
+<label>RR 風險報酬等級 <select id="fund-risk"><option value="">未確認</option><option>RR1</option><option>RR2</option><option>RR3</option><option>RR4</option><option>RR5</option></select></label>
+<label>經理費（年率 %）<input id="fund-manager" type="number" min="0" max="100" step="any"></label>
+<label>保管費（年率 %）<input id="fund-custody" type="number" min="0" max="100" step="any"></label>
+<label>申購手續費（%／選填）<input id="fund-subscribe" type="number" min="0" max="100" step="any"></label>
+<label class="fund-span">官方資料網址（選填）<input id="fund-source" type="url" maxlength="800" placeholder="https://..."></label>
+<label class="fund-span">公開備註（選填）<textarea id="fund-note" rows="3" maxlength="1200"></textarea></label>
+<p class="fund-span form-hint">基金公司／級別可能另有費用條件。申購手續費以實際通路收費為準；空白不代表零費用。</p>
+<div class="editor-actions fund-span"><button id="fund-submit" type="submit" class="primary-btn">儲存基金</button><button id="fund-remove" type="button" class="soft-btn hidden">刪除此基金</button></div>
+<p class="fund-span mini-help" id="fund-form-message" role="alert"></p></form></div></div>
 
 <section id="view-calendar" class="view">
  <div class="page-head"><div class="eyebrow">DIVIDEND EVENTS / MONTHLY CALENDAR</div><h1>除息月曆</h1><p>以月份掌握 ETF 與股票的除息時程。按下標籤可查看最後買進日、除息日、發放日與股利資訊。</p></div>
@@ -107,5 +145,5 @@
 <div id="editor-message" class="mini-help" role="status" aria-live="polite"></div>
 </div></div>
 <div id="login-modal" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="login-title"><div class="login-panel"><button id="login-close" class="login-close" aria-label="關閉">×</button><div class="eyebrow">ACCOUNT / PRIVATE RESEARCH</div><h2 id="login-title">登入我的研究庭園</h2><p>使用 Google 登入管理公開 ETF 商品與私人理財資料。未登入也可閱讀公開商品目錄。</p><div class="cloud-actions"><button id="local-backup" type="button" class="soft-btn hidden">↓ 匯出備份 JSON</button><button id="google-signin" type="button" class="primary-btn">使用 Google 登入</button><button id="google-signout" type="button" class="soft-btn">登出</button><button id="cloud-init" type="button" class="soft-btn hidden">首次：將本機資料匯入空白雲端</button></div><div id="auth-message" class="mini-help" role="status">尚未設定 Firebase。</div><div id="public-catalog-status" class="mini-help" role="status">公開目錄狀態檢查中…</div><button id="public-publish" class="primary-btn hidden" type="button">首次：檢查並發布公開 ETF 商品資料</button><small>首次公開發布前請備份並確認 Firestore 規則已更新。公開目錄不會包含持倉、收藏或私人備忘錄。發布操作不會自動執行。</small></div></div><footer class="footer">KOMOREBI · INVESTMENT RESEARCH HUB <span>Market data depends on licensed feeds · check timestamps</span></footer>
-</main></div><script src="firebase-config.js?v=20261107b"></script><script type="module" src="firebase-sync.js?v=20261121v112"></script><script src="etf-fallback.js?v=20261106b"></script><script src="app.js?v=20261121v112fix1"></script><script src="market-dashboard.js?v=20261116v103"></script><script src="dividend-calendar.js?v=20261121v112"></script><script src="investment-calculator.js?v=20261116v11"></script><script src="social-posts.js?v=20261116v11"></script>
-<script src="reference-sites.js?v=20261121v112"></script></body></html>
+</main></div><script src="firebase-config.js?v=20261107b"></script><script type="module" src="firebase-sync.js?v=20261203v12"></script><script src="etf-fallback.js?v=20261106b"></script><script src="app.js?v=20261203v12"></script><script src="market-dashboard.js?v=20261116v103"></script><script src="dividend-calendar.js?v=20261203v12"></script><script src="investment-calculator.js?v=20261116v11"></script><script src="social-posts.js?v=20261116v11"></script>
+<script src="reference-sites.js?v=20261121v112"></script><script src="fund-catalog.js?v=20261203v12"></script></body></html>
