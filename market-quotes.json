@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-12T03:38:47+00:00",
+  "updatedAt": "2026-12-15T07:53:03+00:00",
   "items": {
     "TAIEX": {
-      "price": 36814.39,
-      "marketDate": "2026-12-11",
-      "change": -2065.73,
-      "changePct": -5.3131,
+      "price": 36102.06,
+      "marketDate": "2026-12-15",
+      "change": -926.11,
+      "changePct": -2.5011,
       "source": "臺灣證券交易所",
       "symbol": "TAIEX",
       "note": ""
     },
     "TX": {
-      "price": 36554.0,
-      "marketDate": "2026-12-11",
-      "change": -2414.0,
-      "changePct": -6.1948,
+      "price": 37066.0,
+      "marketDate": "2026-12-14",
+      "change": 544.0,
+      "changePct": 1.4895,
       "source": "臺灣期貨交易所",
       "symbol": "TX 202612",
       "note": "近月 TX 一般交易時段最後成交價；不含夜盤"
