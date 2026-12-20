@@ -314,3 +314,19 @@
 @media(max-width:750px){#view-etf .fee-pair{grid-template-columns:1fr}#view-etf .data-table{min-width:1110px}}
 
 .etf-editor-panel .fee-pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.etf-editor-panel .fee-pair input{min-width:0;width:100%}@media(max-width:750px){.etf-editor-panel .fee-pair{grid-template-columns:1fr}}
+
+/* v13.6 minor refinement — only ETF table heading, columns and category order UI */
+#view-etf .table-panel{padding-top:15px}
+#view-etf .table-panel .panel-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:0 24px 13px;min-height:0}
+#view-etf .table-panel .panel-top .eyebrow{margin-bottom:5px}
+#view-etf #reset-etf-order{font-size:13px;padding:9px 13px;white-space:nowrap;flex-shrink:0}
+#view-etf .data-table th:nth-child(3),#view-etf .data-table td:nth-child(3){width:59px;min-width:59px;max-width:59px;text-align:center;padding-left:5px;padding-right:5px}
+#view-etf .data-table td:nth-child(3) .watch-star{margin:0 auto;display:inline-flex;align-items:center;justify-content:center}
+#view-etf .data-table th:nth-child(4),#view-etf .data-table td:nth-child(4){min-width:84px;padding-left:11px;padding-right:11px}
+#view-etf .data-table td.code{font-size:calc(1rem + 1px);font-weight:750;letter-spacing:.1px}
+@media(max-width:720px){
+ #view-etf .table-panel .panel-top{padding:0 16px 12px;flex-direction:row;align-items:center;gap:9px}
+ #view-etf .table-panel .panel-top h2{font-size:23px}
+ #view-etf #reset-etf-order{font-size:11px;padding:7px 9px}
+}
+@media(max-width:380px){#view-etf .table-panel .panel-top{flex-wrap:wrap}}

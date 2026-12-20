@@ -69,13 +69,27 @@ async function loadCatalog(){
 }
 function renderIndices(){/* market-dashboard.js builds the nine live-ready cards */}
 function go(v){if(v==='personal'&&cloudConfigured&&!cloudUser){$('login-modal').classList.remove('hidden');return}activeView=v;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===v));$('crumb').textContent={home:'總覽首頁',etf:'金融商品 · ETF',funds:'金融商品 · 基金',personal:'個人理財',calendar:'除息月曆',calculator:'投資試算',references:'參考網站'}[v];window.scrollTo({top:0,behavior:'smooth'});if(v==='personal')renderWatch();if(v==='home')renderHomeWatch()}
-function groups(){
- const fixed=[{id:'004',label:'004xx'},{id:'005',label:'005xx'},{id:'006',label:'006xx'},{id:'007',label:'007xx'},{id:'008',label:'008xx'},{id:'009',label:'009xx'},...state.groups.map(g=>({id:g.id,label:g.label}))];
- const rank=new Map((state.groupOrder||[]).map((id,i)=>[id,i]));
- // 只對已指定分類排序；新分類維持在預設排序之後。
- fixed.sort((a,b)=>(rank.get(a.id)??1e6)-(rank.get(b.id)??1e6));
- return [{id:'all',label:'全部'},...fixed,{id:'other',label:'其他代號'},{id:'new',label:'手動新增'}]
+// Group order is keyed by stable IDs, not labels or numeric prefixes. In particular,
+// a custom 0062xx subgroup must be movable independently of the built-in 006xx tab.
+function sortableGroups(){
+ const fixed=[{id:'004',label:'004xx'},{id:'005',label:'005xx'},{id:'006',label:'006xx'},{id:'007',label:'007xx'},{id:'008',label:'008xx'},{id:'009',label:'009xx'}];
+ const seen=new Set(fixed.map(g=>g.id));
+ for(const g of state.groups||[]){
+  if(!g||typeof g.id!=='string'||seen.has(g.id))continue;
+  seen.add(g.id);
+  fixed.push({id:g.id,label:g.label||g.prefix||g.id});
+ }
+ const ranks=new Map();
+ for(const [i,key] of (state.groupOrder||[]).entries()){
+  // Resolve historical order arrays containing labels (e.g. "0062xx") as well as IDs.
+  const group=fixed.find(g=>g.id===key)||fixed.find(g=>g.label===key);
+  if(group&&!ranks.has(group.id))ranks.set(group.id,i);
+ }
+ return fixed.map((g,i)=>({...g,_defaultIndex:i})).sort((a,b)=>
+  (ranks.get(a.id)??Number.MAX_SAFE_INTEGER)-(ranks.get(b.id)??Number.MAX_SAFE_INTEGER)||a._defaultIndex-b._defaultIndex);
 }
+function groups(){return [{id:'all',label:'全部'},...sortableGroups(),{id:'other',label:'其他代號'},{id:'new',label:'手動新增'}]}
+
 function renderPrefix(){if(!groups().some(g=>g.id===prefix))prefix='all';$('prefix-tabs').innerHTML=groups().map(g=>`<button class="prefix-btn ${prefix===g.id?'active':''}" data-prefix="${escapeHTML(g.id)}">${escapeHTML(g.label)}</button>`).join('')}
 function assignedGroup(e){const explicit=state.placements?.[e.code];if(explicit&&groups().some(g=>g.id===explicit))return explicit;
  const customs=state.groups.filter(g=>(g.codes||[]).includes(e.code)||(g.prefix&&e.code.startsWith(g.prefix))).sort((a,b)=>(b.prefix||'').length-(a.prefix||'').length);
@@ -172,11 +186,11 @@ function renderGroupManager(){
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-group-move]');if(!button)return;
  if(!requireEdit())return;
- const list=orderedManageableGroups().map(g=>g.id),i=list.indexOf(button.dataset.groupId),j=i+(button.dataset.groupMove==='up'?-1:1);
+ const list=sortableGroups().map(g=>g.id),i=list.indexOf(button.dataset.groupId),j=i+(button.dataset.groupMove==='up'?-1:1);
  if(i<0||j<0||j>=list.length)return;
  [list[i],list[j]]=[list[j],list[i]];
  state.groupOrder=list;
- save();renderETF();renderGroupManager();
+ save();renderPrefix();renderETF();renderGroupManager();
 });
 $('group-manage-toggle').addEventListener('click',()=>{if(!requireEdit())return;renderGroupManager();$('group-manager').classList.toggle('hidden')});
 document.addEventListener('click',e=>{const ren=e.target.closest('[data-group-rename]');const del=e.target.closest('[data-group-delete]');if(!ren&&!del)return;if(!requireEdit())return;const id=(ren||del).dataset.groupRename||(ren||del).dataset.groupDelete;const group=state.groups.find(g=>g.id===id);if(!group)return;if(ren){const newName=prompt('分類名稱',group.label);if(newName===null||!newName.trim())return;const newPrefix=prompt('代號前綴（可留空）',group.prefix||'');if(newPrefix===null)return;const n=newName.trim(),pr=newPrefix.trim().toUpperCase();if(state.groups.some(g=>g.id!==id&&(g.label.toLowerCase()===n.toLowerCase()||(pr&&g.prefix===pr))))return alert('名稱或前綴與其他自訂分類重複');group.label=n;group.prefix=pr;}else{if(!confirm('刪除「'+group.label+'」分類？ETF 標的不會刪除，明確指定的商品會重新依代號分類。'))return;state.groups=state.groups.filter(g=>g.id!==id);for(const [code,val] of Object.entries(state.placements||{}))if(val===id)delete state.placements[code];if(prefix===id)prefix='all'}save();renderETF();renderGroupManager()});
