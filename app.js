@@ -32,20 +32,36 @@ function receivePublic(data){publicSnapshot=data||null;publicPublished=!!data;co
 function updatePublishUI(){const info=$('public-catalog-status');if(info)info.textContent=!publicReady?'公開商品資料連線中…':publicPublished?'公開商品目錄已啟用：未登入訪客也可瀏覽更新':'公開商品目錄尚未發布：訪客僅可看到 GitHub 內建名錄';const btn=$('public-publish');if(btn)btn.classList.toggle('hidden',!cloudUser||!cloudReady||publicPublished)}
 
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const allEtfs=()=>[...seed.filter(x=>!state.custom.some(y=>y.code===x.code)),...state.custom].filter(x=>!state.hiddenCodes.includes(x.code)).map(x=>({...x,...(state.edits[x.code]||{}),code:x.code}));
-const fullEtfs=()=>[...seed.filter(x=>!state.custom.some(y=>y.code===x.code)),...state.custom].map(x=>({...x,...(state.edits[x.code]||{}),code:x.code}));
+// Excel 名錄提供缺失的基本欄位；Firestore 人工編輯優先，避免覆蓋已維護的配息、上市日、保管銀行等資訊。
+const mergedEtfs=()=>{
+ const byCode=new Map(seed.map(x=>[x.code,{...x}]));
+ for(const item of state.custom||[]){
+  const base=byCode.get(item.code)||{};
+  const merged={...base,...item};
+  // 舊版 Firestore 自訂標的可能沒有追蹤指數；只在缺漏時以新 Excel 補上。
+  if(!String(item.index??'').trim() && base.index)merged.index=base.index;
+  byCode.set(item.code,merged);
+ }
+ return [...byCode.values()].map(item=>{
+  const edit=state.edits[item.code]||{};
+  const merged={...item,...edit,code:item.code};
+  if(!String(edit.index??'').trim() && !String(merged.index??'').trim() && item.index)merged.index=item.index;
+  return merged;
+ });
+};
+const allEtfs=()=>mergedEtfs().filter(x=>!state.hiddenCodes.includes(x.code));
+const fullEtfs=()=>mergedEtfs();
 let catalogInfo={};
 function setCatalog(rows,source){seed.splice(0,seed.length,...rows.map(x=>({...x,code:cleanCode(x.code)})));catalogInfo={source};$('catalog-status').textContent=`名錄 ${seed.length} 檔 · ${source} · 個人修改可由登入後同步至 Firestore`;renderETF();renderWatch();renderHomeWatch()}
 async function loadCatalog(){
- const fallback=window.ETF_BASELINE;
- if(Array.isArray(fallback?.items)&&fallback.items.length)setCatalog(fallback.items,'內建備援名錄');
+ // 名錄統一讀取 etf-data.json；登入後的公開 Firestore 編輯資料仍另外疊加。
  try{
-  const r=await fetch('etf-data.json?v=20261106b',{cache:'no-store'});
+  const r=await fetch('etf-data.json?v=20261220verified',{cache:'no-store'});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const data=await r.json();
   if(!Array.isArray(data.items)||data.items.length<200||data.items.some(x=>!x.code||!x.name))throw new Error('名錄格式不正確或筆數異常');
   setCatalog(data.items,'已載入 etf-data.json');catalogInfo=data.meta||{};
- }catch(err){$('catalog-status').textContent=`使用內建備援名錄（etf-data.json 讀取失敗：${err.message}）。商品仍可瀏覽和編輯。`;console.warn(err)}
+ }catch(err){$('catalog-status').textContent=`ETF 靜態名錄載入失敗（${err.message}）。請檢查 etf-data.json 檔案路徑或稍後重新整理；雲端人工新增標的仍可顯示。`;console.warn(err)}
 }
 function renderIndices(){/* market-dashboard.js builds the nine live-ready cards */}
 function go(v){if(v==='personal'&&cloudConfigured&&!cloudUser){$('login-modal').classList.remove('hidden');return}activeView=v;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===v));$('crumb').textContent={home:'總覽首頁',etf:'金融商品 · ETF',funds:'金融商品 · 基金',personal:'個人理財',calendar:'除息月曆',calculator:'投資試算',references:'參考網站'}[v];window.scrollTo({top:0,behavior:'smooth'});if(v==='personal')renderWatch();if(v==='home')renderHomeWatch()}
