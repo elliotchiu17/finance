@@ -45,7 +45,10 @@ const mergedEtfs=()=>{
  return [...byCode.values()].map(item=>{
   const edit=state.edits[item.code]||{};
   const merged={...item,...edit,code:item.code};
-  if(!String(edit.index??'').trim() && !String(merged.index??'').trim() && item.index)merged.index=item.index;
+  // 經人工校對的 Excel 追蹤指數具有最高優先權，包括刻意保留的空白。
+  // 只有靜態名錄已收錄的 ETF 才採用此規則；純 Firestore 新增商品保留原設定。
+  const verified=seed.find(x=>x.code===item.code);
+  if(verified)merged.index=verified.index??'';
   return merged;
  });
 };
