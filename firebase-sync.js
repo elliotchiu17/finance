@@ -25,9 +25,9 @@ async function saveReferenceSites(sites){checkCalendarEdit();if(!Array.isArray(s
 async function saveCalendarCategories(groups){checkCalendarEdit();if(!Array.isArray(groups)||groups.length>80)throw Error('分類清單異常');await setDoc(categoryPath(),{groups,updatedAt:serverTimestamp()})}
 
 async function saveSocialPosts(posts){checkCalendarEdit();if(!Array.isArray(posts)||posts.length>4)throw Error('最多展示四篇 IG 貼文');await setDoc(socialPath(),{posts,updatedAt:serverTimestamp()})}
-const PUBLIC_KEYS=['custom','edits','groups','bankOverrides','hiddenCodes','etfOrder','placements'];
+const PUBLIC_KEYS=['custom','edits','groups','bankOverrides','hiddenCodes','etfOrder','groupOrder','placements'];
 const sanitizeEntry=e=>{const x={...e};delete x.memo;delete x.privateMemo;delete x.notes;return x};
-function publicPart(s){return {custom:(s.custom||[]).map(sanitizeEntry),edits:Object.fromEntries(Object.entries(s.edits||{}).map(([k,v])=>[k,sanitizeEntry(v||{})])),groups:s.groups||[],bankOverrides:s.bankOverrides||{},hiddenCodes:s.hiddenCodes||[],etfOrder:s.etfOrder||[],placements:s.placements||{}}}
+function publicPart(s){return {custom:(s.custom||[]).map(sanitizeEntry),edits:Object.fromEntries(Object.entries(s.edits||{}).map(([k,v])=>[k,sanitizeEntry(v||{})])),groups:s.groups||[],bankOverrides:s.bankOverrides||{},hiddenCodes:s.hiddenCodes||[],etfOrder:s.etfOrder||[],groupOrder:s.groupOrder||[],placements:s.placements||{}}}
 function privatePart(s){const memos={...s.memos};for(const [code,e] of Object.entries(s.edits||{}))if(typeof e.memo==='string')memos[code]=e.memo;for(const e of s.custom||[])if(typeof e.memo==='string')memos[e.code]=e.memo;return {watch:s.watch||[],watchGroups:s.watchGroups||[],note:s.note||'',clips:s.clips||[],holdings:s.holdings||[],memos}}
 function notifyStatus(){emit('publicStatus',{published,publicReady})}
 async function flush(){if(!user||!privateReady||!pending)return;const value=pending;pending=null;const id=user.uid,gen=version;

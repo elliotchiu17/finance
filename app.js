@@ -4,8 +4,8 @@ const KEY='komorebi-proto-v1';
 let cloudReady=false, cloudConfigured=false, cloudUser=null, cloudSaving=false, publicPublished=false, publicSnapshot=null, publicReady=false, publicDirty=false;
 const seed=[];
 const indices=[['TAIWAN','台灣加權指數'],['TAIWAN FUTURES','台指期（日／夜盤）'],['UNITED STATES','S&P 500'],['UNITED STATES','NASDAQ'],['UNITED STATES','道瓊工業指數'],['UNITED STATES','費城半導體'],['JAPAN','日經 225'],['SOUTH KOREA','KOSPI'],['EUROPE','EURO STOXX 50']];
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {watch:Array.isArray(v.watch)?v.watch:['0050','00878','00919'],custom:Array.isArray(v.custom)?v.custom:[],note:typeof v.note==='string'?v.note:'',clips:Array.isArray(v.clips)?v.clips:[],groups:Array.isArray(v.groups)?v.groups:[],bankOverrides:v.bankOverrides&&typeof v.bankOverrides==='object'?v.bankOverrides:{},edits:v.edits&&typeof v.edits==='object'?v.edits:{},hiddenCodes:Array.isArray(v.hiddenCodes)?v.hiddenCodes:[],watchGroups:Array.isArray(v.watchGroups)?v.watchGroups:[],etfOrder:Array.isArray(v.etfOrder)?v.etfOrder:[],placements:v.placements&&typeof v.placements==='object'?v.placements:{},holdings:Array.isArray(v.holdings)?v.holdings:[]}}catch{return {watch:['0050','00878','00919'],custom:[],note:'',clips:[],groups:[],bankOverrides:{},edits:{},hiddenCodes:[],watchGroups:[],etfOrder:[],placements:{},holdings:[]}}}
-let state=window.KOMOREBI_FIREBASE_CONFIG?.projectId?{watch:[],custom:[],note:'',clips:[],groups:[],bankOverrides:{},edits:{},hiddenCodes:[],watchGroups:[],etfOrder:[],placements:{},holdings:[],memos:{}}:load();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {watch:Array.isArray(v.watch)?v.watch:['0050','00878','00919'],custom:Array.isArray(v.custom)?v.custom:[],note:typeof v.note==='string'?v.note:'',clips:Array.isArray(v.clips)?v.clips:[],groups:Array.isArray(v.groups)?v.groups:[],bankOverrides:v.bankOverrides&&typeof v.bankOverrides==='object'?v.bankOverrides:{},edits:v.edits&&typeof v.edits==='object'?v.edits:{},hiddenCodes:Array.isArray(v.hiddenCodes)?v.hiddenCodes:[],watchGroups:Array.isArray(v.watchGroups)?v.watchGroups:[],etfOrder:Array.isArray(v.etfOrder)?v.etfOrder:[],groupOrder:Array.isArray(v.groupOrder)?v.groupOrder:[],placements:v.placements&&typeof v.placements==='object'?v.placements:{},holdings:Array.isArray(v.holdings)?v.holdings:[]}}catch{return {watch:['0050','00878','00919'],custom:[],note:'',clips:[],groups:[],bankOverrides:{},edits:{},hiddenCodes:[],watchGroups:[],etfOrder:[],groupOrder:[],placements:{},holdings:[]}}}
+let state=window.KOMOREBI_FIREBASE_CONFIG?.projectId?{watch:[],custom:[],note:'',clips:[],groups:[],bankOverrides:{},edits:{},hiddenCodes:[],watchGroups:[],etfOrder:[],groupOrder:[],placements:{},holdings:[],memos:{}}:load();
 // 修復舊版 000639 → 00639 的資料、收藏及個人修正紀錄。
 function cleanCode(value){const c=String(value??'').trim().toUpperCase();return /^000[0-9]{3}$/.test(c)?c.slice(1):c}
 state.watch=[...new Set(state.watch.map(cleanCode))];
@@ -16,6 +16,7 @@ state.edits=Object.fromEntries(Object.entries(state.edits||{}).map(([c,v])=>[cle
 state.hiddenCodes=[...new Set((state.hiddenCodes||[]).map(cleanCode))];
 state.watchGroups=(state.watchGroups||[]).filter(g=>g&&g.id&&g.id!=='default').map(g=>({...g,codes:[...new Set((g.codes||[]).map(cleanCode))]}));
 state.etfOrder=[...new Set((state.etfOrder||[]).map(cleanCode))];
+state.groupOrder=[...new Set((state.groupOrder||[]).filter(x=>typeof x==='string'))];
 if(!window.KOMOREBI_FIREBASE_CONFIG?.projectId)localStorage.setItem(KEY,JSON.stringify(state));
 let prefix='all',activeView='home',personalTab='watch',activeWatchGroup='default',watchPickerCode='';
 const $=(id)=>document.getElementById(id);
@@ -24,9 +25,9 @@ function canEdit(){return !!cloudUser&&cloudReady}
 function requireEdit(){if(canEdit())return true;alert(cloudConfigured?'請先使用管理員 Google 帳號登入並完成資料初始化。':'目前不可編輯');return false}
 function rerenderState(){refreshPrivateUI();renderETF();renderWatch();renderHomeWatch();renderClips();renderHeld();$('quick-note').value=state.note||''}
 function refreshPrivateUI(){const allowed=canEdit();document.body.classList.toggle('guest-mode',!allowed);if(!allowed&&activeView==='personal')go('home')}
-function emptyState(){return {watch:[],custom:[],note:'',clips:[],groups:[],bankOverrides:{},edits:{},hiddenCodes:[],watchGroups:[],etfOrder:[],placements:{},holdings:[],memos:{}}}
+function emptyState(){return {watch:[],custom:[],note:'',clips:[],groups:[],bankOverrides:{},edits:{},hiddenCodes:[],watchGroups:[],etfOrder:[],groupOrder:[],placements:{},holdings:[],memos:{}}}
 function normalizedState(v){return {...emptyState(),...(v||{})}}
-const catalogFields=['custom','edits','groups','bankOverrides','hiddenCodes','etfOrder','placements'];
+const catalogFields=['custom','edits','groups','bankOverrides','hiddenCodes','etfOrder','groupOrder','placements'];
 function withPublic(privateData){const merged=normalizedState(privateData);if(publicSnapshot){const keepMemos={...merged.memos};for(const [code,edit] of Object.entries(merged.edits||{})){if(typeof edit.memo==='string')keepMemos[code]=edit.memo}for(const item of merged.custom||[])if(typeof item.memo==='string')keepMemos[item.code]=item.memo;for(const k of catalogFields)merged[k]=publicSnapshot[k]??emptyState()[k];merged.memos=keepMemos;}for(const [code,memo] of Object.entries(merged.memos||{})){merged.edits[code]={...(merged.edits[code]||{}),memo}}return merged}
 function receivePublic(data){publicSnapshot=data||null;publicPublished=!!data;const previouslyPrivate=cloudUser&&cloudReady?state:emptyState();state=withPublic(previouslyPrivate);rerenderState();updatePublishUI()}
 function updatePublishUI(){const info=$('public-catalog-status');if(info)info.textContent=!publicReady?'公開商品資料連線中…':publicPublished?'公開商品目錄已啟用：未登入訪客也可瀏覽更新':'公開商品目錄尚未發布：訪客僅可看到 GitHub 內建名錄';const btn=$('public-publish');if(btn)btn.classList.toggle('hidden',!cloudUser||!cloudReady||publicPublished)}
@@ -55,7 +56,7 @@ const mergedEtfs=()=>{
 const allEtfs=()=>mergedEtfs().filter(x=>!state.hiddenCodes.includes(x.code));
 const fullEtfs=()=>mergedEtfs();
 let catalogInfo={};
-function setCatalog(rows,source){seed.splice(0,seed.length,...rows.map(x=>({...x,code:cleanCode(x.code)})));catalogInfo={source};$('catalog-status').textContent=`名錄 ${seed.length} 檔 · ${source} · 個人修改可由登入後同步至 Firestore`;renderETF();renderWatch();renderHomeWatch()}
+function setCatalog(rows,source){seed.splice(0,seed.length,...rows.map(x=>({...x,code:cleanCode(x.code)})));catalogInfo={source};$('catalog-status').textContent='';$('catalog-status').classList.add('hidden');renderETF();renderWatch();renderHomeWatch()}
 async function loadCatalog(){
  // 名錄統一讀取 etf-data.json；登入後的公開 Firestore 編輯資料仍另外疊加。
  try{
@@ -64,11 +65,17 @@ async function loadCatalog(){
   const data=await r.json();
   if(!Array.isArray(data.items)||data.items.length<200||data.items.some(x=>!x.code||!x.name))throw new Error('名錄格式不正確或筆數異常');
   setCatalog(data.items,'已載入 etf-data.json');catalogInfo=data.meta||{};
- }catch(err){$('catalog-status').textContent=`ETF 靜態名錄載入失敗（${err.message}）。請檢查 etf-data.json 檔案路徑或稍後重新整理；雲端人工新增標的仍可顯示。`;console.warn(err)}
+ }catch(err){$('catalog-status').textContent=`ETF 名錄載入失敗：${err.message}。請檢查 etf-data.json 或稍後重新整理。`;$('catalog-status').classList.remove('hidden');console.warn(err)}
 }
 function renderIndices(){/* market-dashboard.js builds the nine live-ready cards */}
 function go(v){if(v==='personal'&&cloudConfigured&&!cloudUser){$('login-modal').classList.remove('hidden');return}activeView=v;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===v));$('crumb').textContent={home:'總覽首頁',etf:'金融商品 · ETF',funds:'金融商品 · 基金',personal:'個人理財',calendar:'除息月曆',calculator:'投資試算',references:'參考網站'}[v];window.scrollTo({top:0,behavior:'smooth'});if(v==='personal')renderWatch();if(v==='home')renderHomeWatch()}
-function groups(){return [{id:'all',label:'全部'},{id:'004',label:'004xx'},{id:'005',label:'005xx'},{id:'006',label:'006xx'},{id:'007',label:'007xx'},{id:'008',label:'008xx'},{id:'009',label:'009xx'},...state.groups.map(g=>({id:g.id,label:g.label})),{id:'other',label:'其他代號'},{id:'new',label:'手動新增'}]}
+function groups(){
+ const fixed=[{id:'004',label:'004xx'},{id:'005',label:'005xx'},{id:'006',label:'006xx'},{id:'007',label:'007xx'},{id:'008',label:'008xx'},{id:'009',label:'009xx'},...state.groups.map(g=>({id:g.id,label:g.label}))];
+ const rank=new Map((state.groupOrder||[]).map((id,i)=>[id,i]));
+ // 只對已指定分類排序；新分類維持在預設排序之後。
+ fixed.sort((a,b)=>(rank.get(a.id)??1e6)-(rank.get(b.id)??1e6));
+ return [{id:'all',label:'全部'},...fixed,{id:'other',label:'其他代號'},{id:'new',label:'手動新增'}]
+}
 function renderPrefix(){if(!groups().some(g=>g.id===prefix))prefix='all';$('prefix-tabs').innerHTML=groups().map(g=>`<button class="prefix-btn ${prefix===g.id?'active':''}" data-prefix="${escapeHTML(g.id)}">${escapeHTML(g.label)}</button>`).join('')}
 function assignedGroup(e){const explicit=state.placements?.[e.code];if(explicit&&groups().some(g=>g.id===explicit))return explicit;
  const customs=state.groups.filter(g=>(g.codes||[]).includes(e.code)||(g.prefix&&e.code.startsWith(g.prefix))).sort((a,b)=>(b.prefix||'').length-(a.prefix||'').length);
@@ -79,7 +86,13 @@ function statusBadge(e){const s=inferredStatus(e);const labels={upcoming:'即將
 function freqLabel(f){return !f||f==='unknown'||f==='N/A'?'資料未知':f==='no_dividend'?'N/A':f}
 function cleanedName(s){return String(s||'').replace(/\s*[（(]\s*(?:原簡稱|舊稱|原名|原稱|曾用名|原代號)\s*[:：][^()（）]*[)）]/g,'').trim()}
 function typesOf(e){if(Array.isArray(e.types))return [...new Set(e.types.filter(Boolean))];return e.type&&e.type!=='待確認'?[e.type]:[]}
-function feeTotal(e){const a=e.managerFee,b=e.custodyFee;if(a===''||a==null||b===''||b==null||!Number.isFinite(Number(a))||!Number.isFinite(Number(b)))return 'N/A';return (Math.round((Number(a)+Number(b))*10000)/10000).toString()+'%'}
+function feeTotal(e){
+ // 0 是有效費率；空白才代表未提供。
+ const valid=x=>x!==''&&x!==null&&x!==undefined&&Number.isFinite(Number(x))&&Number(x)>=0;
+ if(valid(e.totalFee))return (Math.round(Number(e.totalFee)*10000)/10000).toString()+'%';
+ if(!valid(e.managerFee)||!valid(e.custodyFee))return 'N/A';
+ return (Math.round((Number(e.managerFee)+Number(e.custodyFee))*10000)/10000).toString()+'%'
+}
 function getTypeCheckboxes(){return [...document.querySelectorAll('#editor-types input[type=checkbox]')]}
 function displayBank(e){return state.bankOverrides?.[e.code]??e.bank??''}
 function editBank(code){const etf=allEtfs().find(x=>x.code===code);if(!etf)return;const old=displayBank(etf);const value=prompt(`設定 ${code} 基金保管銀行（請先查閱投信公告；留空代表未查證）`,old);if(value===null)return;if(!state.bankOverrides)state.bankOverrides={};state.bankOverrides[code]=value.trim().slice(0,40);save();renderETF()}
@@ -146,8 +159,25 @@ $('watch-picker-new').addEventListener('click',()=>{const id=addWatchGroup();if(
 $('watch-picker-save').addEventListener('click',()=>{if(!requireEdit())return;const code=watchPickerCode;for(const el of document.querySelectorAll('[data-picker-group]')){const id=el.dataset.pickerGroup;const codes=groupCodes(id).filter(c=>c!==code);if(el.checked)codes.push(code);setGroupCodes(id,codes)}save();closeWatchPicker();renderETF();renderWatch();renderHomeWatch()});
 $('reset-etf-order').addEventListener('click',()=>{if(!requireEdit())return;if(!confirm('恢復 ETF 商品依代號排序？不影響觀察清單的順序。'))return;state.etfOrder=[];save();renderETF()});
 $('group-add-toggle').addEventListener('click',()=>{if(!requireEdit())return;$('group-add-form').classList.toggle('hidden')});
-$('group-add-form').addEventListener('submit',e=>{e.preventDefault();if(!requireEdit())return;const label=$('group-label').value.trim(),pre=$('group-prefix').value.trim().toUpperCase();if(!label)return;const id='custom-'+Date.now();const codes=$('group-codes').value.toUpperCase().split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean);if(state.groups.some(g=>g.label.trim().toLowerCase()===label.toLowerCase()||(pre&&g.prefix===pre))){alert('已有相同名稱或代號前綴的自訂分類，請先在「管理分類」修改。');return}state.groups.push({id,label,prefix:pre,codes});save();prefix=id;e.target.reset();e.target.classList.add('hidden');renderETF()});
-function renderGroupManager(){const container=$('group-manager-list');if(!container)return;container.innerHTML=state.groups.length?state.groups.map(g=>`<div class="group-manage-row"><span><strong>${escapeHTML(g.label)}</strong><small>前綴：${escapeHTML(g.prefix||'無（手動）')}</small></span><button class="soft-btn" data-group-rename="${escapeHTML(g.id)}">更名／編輯</button><button class="soft-btn" data-group-delete="${escapeHTML(g.id)}">刪除</button></div>`).join(''):'<p class="mini-help">目前沒有自訂代號分類。</p>'}
+$('group-add-form').addEventListener('submit',e=>{e.preventDefault();if(!requireEdit())return;const label=$('group-label').value.trim(),pre=$('group-prefix').value.trim().toUpperCase();if(!label)return;const id='custom-'+Date.now();const codes=$('group-codes').value.toUpperCase().split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean);if(state.groups.some(g=>g.label.trim().toLowerCase()===label.toLowerCase()||(pre&&g.prefix===pre))){alert('已有相同名稱或代號前綴的自訂分類，請先在「管理分類」修改。');return}state.groups.push({id,label,prefix:pre,codes});save();prefix=id;e.target.reset();e.target.classList.add('hidden');renderETF();renderGroupManager()});
+function orderedManageableGroups(){return groups().filter(g=>!['all','other','new'].includes(g.id))}
+function renderGroupManager(){
+ const container=$('group-manager-list');if(!container)return;
+ const list=orderedManageableGroups();
+ container.innerHTML=list.map((g,i)=>{
+  const custom=state.groups.find(x=>x.id===g.id);
+  return `<div class="group-manage-row"><span><strong>${escapeHTML(g.label)}</strong><small>${custom?'自訂分類'+(custom.prefix?' · 前綴 '+escapeHTML(custom.prefix):''):'內建代號分類'}</small></span><button class="soft-btn group-move" data-group-move="up" data-group-id="${escapeHTML(g.id)}" ${i===0?'disabled':''} title="上移一格">↑ 上移</button><button class="soft-btn group-move" data-group-move="down" data-group-id="${escapeHTML(g.id)}" ${i===list.length-1?'disabled':''} title="下移一格">↓ 下移</button>${custom?`<button class="soft-btn" data-group-rename="${escapeHTML(g.id)}">編輯</button><button class="soft-btn" data-group-delete="${escapeHTML(g.id)}">刪除</button>`:''}</div>`;
+ }).join('')||'<p class="mini-help">尚無可調整的分類。</p>';
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-group-move]');if(!button)return;
+ if(!requireEdit())return;
+ const list=orderedManageableGroups().map(g=>g.id),i=list.indexOf(button.dataset.groupId),j=i+(button.dataset.groupMove==='up'?-1:1);
+ if(i<0||j<0||j>=list.length)return;
+ [list[i],list[j]]=[list[j],list[i]];
+ state.groupOrder=list;
+ save();renderETF();renderGroupManager();
+});
 $('group-manage-toggle').addEventListener('click',()=>{if(!requireEdit())return;renderGroupManager();$('group-manager').classList.toggle('hidden')});
 document.addEventListener('click',e=>{const ren=e.target.closest('[data-group-rename]');const del=e.target.closest('[data-group-delete]');if(!ren&&!del)return;if(!requireEdit())return;const id=(ren||del).dataset.groupRename||(ren||del).dataset.groupDelete;const group=state.groups.find(g=>g.id===id);if(!group)return;if(ren){const newName=prompt('分類名稱',group.label);if(newName===null||!newName.trim())return;const newPrefix=prompt('代號前綴（可留空）',group.prefix||'');if(newPrefix===null)return;const n=newName.trim(),pr=newPrefix.trim().toUpperCase();if(state.groups.some(g=>g.id!==id&&(g.label.toLowerCase()===n.toLowerCase()||(pr&&g.prefix===pr))))return alert('名稱或前綴與其他自訂分類重複');group.label=n;group.prefix=pr;}else{if(!confirm('刪除「'+group.label+'」分類？ETF 標的不會刪除，明確指定的商品會重新依代號分類。'))return;state.groups=state.groups.filter(g=>g.id!==id);for(const [code,val] of Object.entries(state.placements||{}))if(val===id)delete state.placements[code];if(prefix===id)prefix='all'}save();renderETF();renderGroupManager()});
 $('login-open').addEventListener('click',()=>$('login-modal').classList.remove('hidden'));$('login-close').addEventListener('click',()=>$('login-modal').classList.add('hidden'));$('login-modal').addEventListener('click',e=>{if(e.target===$('login-modal'))e.currentTarget.classList.add('hidden')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('login-modal').classList.add('hidden');closeWatchPicker()}});
@@ -159,7 +189,7 @@ $('clip-form').addEventListener('submit',async e=>{e.preventDefault();if(!requir
 function editorMessage(s){$('editor-message').textContent=s}
 function fillGroupOptions(){const sel=$('editor-code-group');const old=sel.value;sel.innerHTML='<option value="">自動依代號分類</option>'+groups().filter(g=>!['all','other','new'].includes(g.id)).map(g=>'<option value="'+escapeHTML(g.id)+'">'+escapeHTML(g.label)+'</option>').join('');sel.value=old}
 function openEditor(code){if(!requireEdit())return;const e=fullEtfs().find(x=>x.code===cleanCode(code));if(!e){editorMessage('找不到此代號');return}
- for(const [f,id] of Object.entries({code:'editor-code',name:'editor-name',issuer:'editor-issuer',index:'editor-index',listed:'editor-listed',bank:'editor-bank',freq:'editor-freq',latest:'editor-latest',exdate:'editor-exdate',managerFee:'editor-manager-fee',custodyFee:'editor-custody-fee',memo:'editor-memo'})){$(id).value=f==='bank'?(state.bankOverrides[e.code]??e.bank??''):f==='name'?cleanedName(e.name):(e[f]??'')}
+ for(const [f,id] of Object.entries({code:'editor-code',name:'editor-name',issuer:'editor-issuer',index:'editor-index',listed:'editor-listed',bank:'editor-bank',freq:'editor-freq',latest:'editor-latest',exdate:'editor-exdate',managerFee:'editor-manager-fee',custodyFee:'editor-custody-fee',totalFee:'editor-total-fee',memo:'editor-memo'})){$(id).value=f==='bank'?(state.bankOverrides[e.code]??e.bank??''):f==='name'?cleanedName(e.name):(e[f]??'')}
  $('editor-listing-status').value=inferredStatus(e);if(e.freq==='N/A'&&!state.edits?.[e.code]?.freq)$('editor-freq').value='unknown';$('editor-code-group').value=state.placements?.[e.code]||'';fillGroupOptions();$('editor-code-group').value=state.placements?.[e.code]||'';const types=typesOf(e);getTypeCheckboxes().forEach(el=>el.checked=types.includes(el.value));
  if(![...$('editor-freq').options].some(o=>o.value===$('editor-freq').value))$('editor-freq').value='unknown';$('editor-code').readOnly=true;$('etf-editor-overlay').classList.remove('hidden');editorMessage('修改後按「儲存修改」。配息與費用為手動維護；此頁不自動更新 GitHub。')}
 function openEditorBlank(){if(!requireEdit())return;$('etf-editor-form').reset();getTypeCheckboxes().forEach(el=>el.checked=false);$('editor-code').readOnly=false;fillGroupOptions();$('editor-listing-status').value='upcoming';$('editor-freq').value='unknown';$('etf-editor-overlay').classList.remove('hidden');editorMessage('新增標的：填入代號、名稱與資料後儲存。')}
@@ -172,9 +202,9 @@ $('etf-editor-form').addEventListener('submit',e=>{
  if(!/^[0-9A-Z]{4,12}$/.test(code)||!name){editorMessage('請輸入有效代號及商品名稱');return}
  const types=getTypeCheckboxes().filter(el=>el.checked).map(el=>el.value);
  const percent=(id)=>{const s=$(id).value.trim();return s===''?'':Number(s)};
- const values={listingStatus:$('editor-listing-status').value,name:cleanedName(name),types,type:types[0]||'待確認',issuer:$('editor-issuer').value.trim(),index:$('editor-index').value.trim(),listed:$('editor-listed').value.trim(),bank:$('editor-bank').value.trim(),freq:$('editor-freq').value||'unknown',latest:$('editor-latest').value.trim()||'N/A',exdate:$('editor-exdate').value.trim()||'N/A',managerFee:percent('editor-manager-fee'),custodyFee:percent('editor-custody-fee'),memo:$('editor-memo').value};
+ const values={listingStatus:$('editor-listing-status').value,name:cleanedName(name),types,type:types[0]||'待確認',issuer:$('editor-issuer').value.trim(),index:$('editor-index').value.trim(),listed:$('editor-listed').value.trim(),bank:$('editor-bank').value.trim(),freq:$('editor-freq').value||'unknown',latest:$('editor-latest').value.trim()||'N/A',exdate:$('editor-exdate').value.trim()||'N/A',managerFee:percent('editor-manager-fee'),custodyFee:percent('editor-custody-fee'),totalFee:percent('editor-total-fee'),memo:$('editor-memo').value};
  const base=fullEtfs().find(x=>x.code===code);
- if(!base){state.custom.push({code,name:values.name,types,type:values.type,issuer:values.issuer,index:values.index,listed:values.listed,bank:values.bank,freq:values.freq,latest:values.latest,exdate:values.exdate,price:'N/A',ret:'N/A',managerFee:values.managerFee,custodyFee:values.custodyFee,memo:values.memo})}
+ if(!base){state.custom.push({code,name:values.name,types,type:values.type,issuer:values.issuer,index:values.index,listed:values.listed,bank:values.bank,freq:values.freq,latest:values.latest,exdate:values.exdate,price:'N/A',ret:'N/A',managerFee:values.managerFee,custodyFee:values.custodyFee,totalFee:values.totalFee,memo:values.memo})}
  state.edits[code]=values;state.placements=state.placements||{};const group=$('editor-code-group').value;if(group)state.placements[code]=group;else delete state.placements[code];
  state.bankOverrides[code]=values.bank;
  state.hiddenCodes=state.hiddenCodes.filter(x=>x!==code);
