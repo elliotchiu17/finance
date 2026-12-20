@@ -330,3 +330,11 @@
  #view-etf #reset-etf-order{font-size:11px;padding:7px 9px}
 }
 @media(max-width:380px){#view-etf .table-panel .panel-top{flex-wrap:wrap}}
+
+/* v13.6 small refinement — ETF table alignment and original code font size */
+#view-etf .data-table thead th { text-align:center; }
+#view-etf .data-table tbody td { text-align:center; }
+#view-etf .data-table tbody td.etf-name-col { text-align:left; }
+#view-etf .data-table tbody td.code { font-size:1rem; text-align:center; }
+#view-etf .data-table tbody td.edit-ui .watch-star { margin-inline:auto; }
+#view-etf .data-table tbody td.row-edit { text-align:center; }
