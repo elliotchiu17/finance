@@ -1,8 +1,6 @@
 name: 更新臺灣 ETF 官方名錄
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '20 2 * * 1-5'
 permissions:
   contents: write
 jobs:
