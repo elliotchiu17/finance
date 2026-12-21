@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-18T22:59:20+00:00",
+  "updatedAt": "2026-12-21T19:54:58+00:00",
   "items": {
     "TAIEX": {
-      "price": 38437.38,
-      "marketDate": "2026-12-18",
-      "change": 170.15,
-      "changePct": 0.4446,
+      "price": 39520.69,
+      "marketDate": "2026-12-21",
+      "change": 1083.31,
+      "changePct": 2.8184,
       "source": "臺灣證券交易所",
       "symbol": "TAIEX",
       "note": ""
