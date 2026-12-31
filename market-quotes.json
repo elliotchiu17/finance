@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T17:54:07+00:00",
+  "updatedAt": "2026-12-31T00:36:05+00:00",
   "items": {
     "TAIEX": {
       "price": 39075.91,
@@ -11,10 +11,10 @@
       "note": ""
     },
     "TX": {
-      "price": 39062.0,
-      "marketDate": "2026-12-29",
-      "change": 1079.0,
-      "changePct": 2.8407,
+      "price": 39205.0,
+      "marketDate": "2026-12-30",
+      "change": 126.0,
+      "changePct": 0.3224,
       "source": "臺灣期貨交易所",
       "symbol": "TX 202701",
       "note": "近月 TX 一般交易時段最後成交價；不含夜盤"
